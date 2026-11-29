@@ -1,91 +1,64 @@
-const { combineRgb } = require('@companion-module/base')
+import { combineRgb } from '@companion-module/base'
 
-module.exports = {
-	initFeedbacks: function () {
-		let self = this;
-		let feedbacks = {};
+const WHITE = combineRgb(255, 255, 255)
+const RED = combineRgb(255, 0, 0)
+const GREEN = combineRgb(0, 255, 0)
 
-		const foregroundColor = combineRgb(255, 255, 255) // White
-		const backgroundColorRed = combineRgb(255, 0, 0) // Red
-		const backgroundColorGreen = combineRgb(0, 255, 0) // Green
-		const backgroundColorOrange = combineRgb(255, 102, 0) // Orange
-
-		feedbacks.powerState = {
-			type: 'boolean',
-			name: 'Show Power State On Button',
-			description: 'Indicate if Device is in X Status',
-			defaultStyle: {
-				color: foregroundColor,
-				bgcolor: backgroundColorRed,
+export default {
+	initFeedbacks() {
+		this.setFeedbackDefinitions({
+			powerState: {
+				type: 'boolean',
+				name: 'Show Power State On Button',
+				description: 'Indicate whether the TV is on or off',
+				defaultStyle: { color: WHITE, bgcolor: RED },
+				options: [
+					{
+						type: 'dropdown',
+						id: 'state',
+						label: 'Indicate when',
+						default: 1,
+						choices: [
+							{ id: 1, label: 'On' },
+							{ id: 0, label: 'Off' },
+						],
+					},
+				],
+				callback: ({ options }) => this.STATUS.power === Number(options.state),
 			},
-			options: [
-				{
-					type: 'dropdown',
-					label: 'Indicate in X Status',
-					id: 'state',
-					default: 0,
-					choices: [
-						{ id: 1, label: 'On'},
-						{ id: 0, label: 'Off'},
-					]
-				}
-			],
-			callback: function (feedback, bank) {
-				let opt = feedback.options;
-
-				if (self.STATUS) {
-					if (self.STATUS.power == opt.state) {
-						return true;
-					}
-				}
-
-				return false
-			}
-		}
-
-		feedbacks.inputState = {
-			type: 'boolean',
-			name: 'Show Selected Input on Button',
-			description: 'Indicate if Input X is currently selected',
-			defaultStyle: {
-				color: foregroundColor,
-				bgcolor: backgroundColorGreen,
-			},
-			options: [
-				{
-					type: 'dropdown',
-					label: 'Select Input',
-					id: 'input',
-					choices: self.INPUTS,
+			inputState: {
+				type: 'boolean',
+				name: 'Show Selected Input on Button',
+				description: 'Indicate if an input is currently selected',
+				defaultStyle: { color: WHITE, bgcolor: GREEN },
+				options: [
+					{
+						type: 'dropdown',
+						id: 'input',
+						label: 'Input',
+						default: this.INPUTS[0]?.id ?? 'HDMI-1',
+						choices: this.INPUTS.length ? this.INPUTS : [{ id: 'HDMI-1', label: 'HDMI-1' }],
+						allowCustom: true,
+						allowInvalidValues: true,
+					},
+				],
+				callback: ({ options }) => {
+					const current = String(this.STATUS.current_input).toLowerCase()
+					const wanted = String(options.input).toLowerCase()
+					if (current === wanted) return true
+					// Some firmware reports the custom label as the current input
+					const input = this.INPUTS.find((i) => i.id.toLowerCase() === wanted)
+					return !!input && input.label.toLowerCase().endsWith(`(${current})`)
 				},
-			],
-			callback: function (feedback, ctx) {
-				if (self.STATUS) {
-					return self.STATUS.current_input === feedback.options.input
-				}
-
-				return false
 			},
-		}
-
-		feedbacks.muteState = {
-			type: 'boolean',
-			name: 'Show Mute State on Button',
-			description: 'Indicate if Device is muted',
-			defaultStyle: {
-				bgcolor: backgroundColorRed,
+			muteState: {
+				type: 'boolean',
+				name: 'Show Mute State on Button',
+				description: 'Indicate if the TV is muted',
+				defaultStyle: { color: WHITE, bgcolor: RED },
+				options: [],
+				callback: () => this.STATUS.muted,
 			},
-			options: [
-			],
-			callback: function (feedback, ctx) {
-				if (self.STATUS) {
-					return self.STATUS.muted
-				}
-				return false
-			}
-		}
-
-
-		self.setFeedbackDefinitions(feedbacks);
-	}
+		})
+	},
 }

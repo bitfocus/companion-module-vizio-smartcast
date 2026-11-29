@@ -1,35 +1,32 @@
 # VIZIO SmartCast
 
-> Make sure you pair the device first!
+Controls VIZIO SmartCast TVs over the local network.
 
-## Usage
+## Setup
 
-Create a pair action and launch that action
-When connection is successful it will display a PIN number on the device (Try switching to the older firmware if pin doesn't display.)
-Create a enter pin action and fill in the pin code, run the action
+1. On the TV, set the power mode so the network stays available when off (often called **Quick Start** mode; Eco mode turns the network off).
+2. Give the TV a fixed IP address (a DHCP reservation in your router).
+3. Enter the IP address in the connection settings and save. Leave the port on **Automatic**.
+4. With the TV on, press a button that has the **Pairing: Start** action. A PIN appears on the TV.
+5. Enter the PIN in a **Pairing: Enter PIN** action on a second button and press it.
+6. The token is saved automatically. You can delete both buttons.
 
-It should be paired now (you can see it on the device)
+If pairing reports `BLOCKED`, run **Pairing: Cancel** and start again.
 
-This module supports:
+## Power on
 
-* Pairing the device
-* Power On/Off/Toggle
-* Changing the input
-* Adjusting volume and mute status
+To wake a TV that no longer answers on the network, enter its MAC address in the settings. The module then sends a Wake-on-LAN packet before the power on command. Whether this works depends on the TV model, its power mode and your network.
 
-Feedbacks:
+## Actions
 
-* Current Power State
+Pairing (start, PIN, cancel), power, input (list or manual name), mute, set volume, volume up/down, remote keys, launch app.
 
-Variables:
+App IDs can change, and not every app is on every model.
 
-* Information/Status
-* Current Power State
-* Current Input Selected
-* Cast Name
-* Serial Number
-* Model Name
-* Version
-* Cast Version
-* SCPL Version
-* Resolution
+## Feedbacks
+
+Power state, selected input, mute state.
+
+## Variables
+
+information, power, current_input, volume, muted, cast_name, serial_number, model_name, version, cast_version, scpl_version, resolution. Some models do not report every device detail.

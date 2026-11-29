@@ -1,53 +1,40 @@
-const { combineRgb } = require('@companion-module/base')
+import { combineRgb } from '@companion-module/base'
 
-module.exports = {
-	initPresets: function () {
-		let self = this;
-		let presets = [];
+const WHITE = combineRgb(255, 255, 255)
+const BLACK = combineRgb(0, 0, 0)
+const RED = combineRgb(255, 0, 0)
 
-		const foregroundColor = combineRgb(255, 255, 255) // White
-		const foregroundColorBlack = combineRgb(0, 0, 0) // Black
-		const backgroundColorRed = combineRgb(255, 0, 0) // Red
-		const backgroundColorWhite = combineRgb(255, 255, 255) // White
+export default {
+	initPresets() {
+		const button = (name, text, actionId, options, feedbacks = []) => ({
+			type: 'simple',
+			name,
+			style: { text, size: 'auto', color: WHITE, bgcolor: BLACK },
+			steps: [{ down: [{ actionId, options }], up: [] }],
+			feedbacks,
+		})
 
-		presets.push({
-			type: 'button',
-			category: 'Power',
-			name: 'Power Toggle',
-			style: {
-					text: 'Power: $(smartcast:power)',
-					pngalignment: 'center:center',
-					size: '18',
-					color: '16777215',
-					bgcolor: combineRgb(0, 0, 0),
-			},
-			steps: [
-				{
-					down: [
-						{
-							actionId: 'power',
-							options: {
-								power: 'power_toggle'
-							}
-						}
-					],
-					up: []
-				}
+		const presets = {
+			power_toggle: button(
+				'Power Toggle',
+				`Power: $(${this.label}:power)`,
+				'power',
+				{ power: 'power_toggle' },
+				[{ feedbackId: 'powerState', options: { state: 1 }, style: { color: WHITE, bgcolor: RED } }],
+			),
+			mute_toggle: button('Mute Toggle', 'Mute', 'mute', { mute: 'mute_toggle' }, [
+				{ feedbackId: 'muteState', options: {}, style: { color: WHITE, bgcolor: RED } },
+			]),
+			volume_up: button('Volume Up', 'Vol +', 'volume_step', { direction: 'VOL_UP', steps: 1 }),
+			volume_down: button('Volume Down', 'Vol -', 'volume_step', { direction: 'VOL_DOWN', steps: 1 }),
+		}
+
+		this.setPresetDefinitions(
+			[
+				{ id: 'power', name: 'Power', definitions: ['power_toggle'] },
+				{ id: 'audio', name: 'Audio', definitions: ['mute_toggle', 'volume_up', 'volume_down'] },
 			],
-			feedbacks: [
-				{
-					feedbackId: 'powerState',
-					options: {
-						state: 1
-					},
-					style: {
-						color: foregroundColor,
-						bgcolor: backgroundColorRed
-					}
-				}
-			]
-		});
-
-		self.setPresetDefinitions(presets);
-	}
+			presets,
+		)
+	},
 }
